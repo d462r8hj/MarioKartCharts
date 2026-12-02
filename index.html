@@ -762,6 +762,41 @@
   .install-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 14px; }
   .install-card[hidden] { display: none; }
 
+  /* ---------- Zum Aktualisieren ziehen ---------- */
+  .ptr {
+    position: fixed;
+    left: 50%;
+    top: calc(env(safe-area-inset-top, 0px) + 10px);
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px 8px 8px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 0.82rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    transform: translate(-50%, -90px);
+    opacity: 0;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .ptr.anim { transition: transform 0.25s ease, opacity 0.25s ease; }
+  .ptr-ico {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    background: linear-gradient(120deg, var(--a2), var(--a3));
+    color: #fff;
+    font-size: 1rem;
+    line-height: 1;
+  }
+  .ptr.ready .ptr-ico { background: linear-gradient(180deg, #ffe066, var(--gold)); color: #4a3300; }
+  .ptr.loading .ptr-ico { animation: ptr-spin 0.8s linear infinite; }
+  @keyframes ptr-spin { to { transform: rotate(360deg); } }
+
   /* ---------- Seitliche Deko (nur sehr breite Bildschirme) ---------- */
   .deco-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
   .side-deco { display: none; --k: 0.72; }
@@ -1064,6 +1099,8 @@
 
   <div id="lineTooltip" class="line-tooltip" hidden></div>
 
+  <div id="ptr" class="ptr" aria-live="polite"><span class="ptr-ico">↻</span><span id="ptrText">Zum Aktualisieren ziehen</span></div>
+
   <div id="sheet" class="sheet" hidden>
     <div class="sheet-backdrop" data-close></div>
     <div id="sheetPanel" class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -1139,6 +1176,13 @@
 
     // Updateverlauf: neueste Einträge oben. Für ein neues Update einfach einen Block oben ergänzen.
     const CHANGELOG = [
+      {
+        version: "2.1",
+        date: "2026-12-02",
+        changes: [
+          "Zum Aktualisieren einfach nach unten ziehen – jetzt auch in der installierten App."
+        ]
+      },
       {
         version: "2.0.1",
         date: "2026-12-02",
@@ -3129,6 +3173,56 @@
        6) Als App installieren
        ========================================================= */
     let deferredInstall = null;
+    // Zum Aktualisieren nach unten ziehen – nur in der installierten App,
+    // denn im Handy-Browser (Safari/Chrome) gibt es diese Geste bereits von Haus aus.
+    function setupPullToRefresh() {
+      if (!isStandalone() || !("ontouchstart" in window)) return;
+      const box = $("ptr");
+      const label = $("ptrText");
+      const THRESHOLD = 75;
+      let startY = null;
+      let pull = 0;
+      let busy = false;
+      const show = (dist, animate) => {
+        box.classList.toggle("anim", !!animate);
+        const y = Math.min(dist, 130) - 90;
+        box.style.transform = `translate(-50%, ${y}px)`;
+        box.style.opacity = String(Math.min(1, dist / 50));
+        box.querySelector(".ptr-ico").style.transform = busy ? "" : `rotate(${Math.round(dist * 3)}deg)`;
+      };
+      const reset = () => { box.classList.remove("ready"); show(0, true); };
+      window.addEventListener("touchstart", (e) => {
+        if (busy || e.touches.length !== 1 || window.scrollY > 0 || !$("sheet").hidden) { startY = null; return; }
+        if (e.target.closest("input, select, textarea, .tires, .chart, .duel-sel")) { startY = null; return; }
+        startY = e.touches[0].clientY;
+        pull = 0;
+      }, { passive: true });
+      window.addEventListener("touchmove", (e) => {
+        if (startY === null || busy) return;
+        const dy = e.touches[0].clientY - startY;
+        if (dy <= 0 || window.scrollY > 0) { pull = 0; show(0, false); return; }
+        pull = dy * 0.6;
+        const ready = pull >= THRESHOLD;
+        box.classList.toggle("ready", ready);
+        label.textContent = ready ? "Loslassen zum Aktualisieren" : "Zum Aktualisieren ziehen";
+        show(pull, false);
+      }, { passive: true });
+      window.addEventListener("touchend", () => {
+        if (startY === null || busy) return;
+        startY = null;
+        if (pull >= THRESHOLD) {
+          busy = true;
+          box.classList.remove("ready");
+          box.classList.add("loading");
+          label.textContent = "Wird aktualisiert …";
+          show(THRESHOLD + 20, true);
+          setTimeout(() => location.reload(), 350);
+        } else reset();
+        pull = 0;
+      }, { passive: true });
+      window.addEventListener("touchcancel", () => { startY = null; pull = 0; if (!busy) reset(); }, { passive: true });
+    }
+
     function isStandalone() { return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; }
     function isIos() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
     function renderInstall() { $("installCard").hidden = isStandalone(); }
@@ -3373,6 +3467,7 @@
       loadMe();
       renderInstall();
       registerServiceWorker();
+      setupPullToRefresh();
       $("badgeLegend").innerHTML = badgeLegendHtml();
 
       // Start-Tab: zuletzt genutzter Tab, sonst im Dezember die Jahreswertung, sonst das Quartal.
