@@ -1,7 +1,7 @@
 // Service-Worker für das Mario-Kart-Dashboard.
 // Strategie: immer zuerst das Netz (damit neue Ergebnisse sofort da sind),
 // bei fehlender Verbindung die zuletzt geladene Version aus dem Cache.
-const CACHE = "mk-dashboard-v2";
+const CACHE = "mk-dashboard-v3";
 const CORE = ["./", "./index.html", "./spieler.csv", "./turniere.csv", "./spielerkarte.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "./icons/favicon.svg"];
 
 self.addEventListener("install", (event) => {
