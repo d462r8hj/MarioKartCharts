@@ -196,8 +196,7 @@
 
   /* ---------- Tabs ---------- */
   .tabs {
-    position: sticky;
-    top: calc(6px + env(safe-area-inset-top, 0px));
+    position: relative;
     z-index: 20;
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -1073,6 +1072,7 @@
     <section class="panel" data-panel="ruhm" hidden>
       <article class="card">
         <div class="card-head"><h2>🏛️ Pokalschrank</h2><span class="meta">Alle abgeschlossenen Wertungen</span></div>
+        <p class="note" style="margin:-4px 14px 10px">🏆 Jahressiege · 🥇 🥈 🥉 Platz 1–3 in einem Quartal · 🏁 Tagessiege (Abende mit den meisten Fahrpunkten)</p>
         <div class="trophy-head"><span></span><span>Spieler</span><span title="Jahressiege">🏆</span><span title="Quartalssiege">🥇</span><span title="2. Platz im Quartal">🥈</span><span title="3. Platz im Quartal">🥉</span><span title="Tagessiege">🏁</span></div>
         <div id="hallTrophies"></div>
       </article>
@@ -1176,6 +1176,14 @@
 
     // Updateverlauf: neueste Einträge oben. Für ein neues Update einfach einen Block oben ergänzen.
     const CHANGELOG = [
+      {
+        version: "2.1.1",
+        date: "2026-12-02",
+        changes: [
+          "Die Reiterleiste (Jahr · Quartal · Statistik · Verlauf · Ruhm) scrollt jetzt normal mit der Seite, statt oben festzustehen.",
+          "Pokalschrank: Erklärung der Symbole ergänzt (🏁 = Tagessiege)."
+        ]
+      },
       {
         version: "2.1",
         date: "2026-12-02",
