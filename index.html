@@ -4,6 +4,14 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#12093a" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="MK Turnier" />
 <title>Mario Kart Turnier Dashboard</title>
 <style>
   :root {
@@ -190,7 +198,7 @@
     top: 6px;
     z-index: 20;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 4px;
     padding: 5px;
     border-radius: 16px;
@@ -615,16 +623,26 @@
   .error[hidden] { display: none; }
 
   /* ---------- Updateverlauf ---------- */
-  .chip.news { appearance: none; font: inherit; color: #fff; cursor: pointer; }
-  .chip.news[hidden] { display: none; }
-  .chip.news .dot-new { width: 8px; height: 8px; border-radius: 50%; background: var(--hi); box-shadow: 0 0 6px var(--hi); }
-  .changelog { scroll-margin-top: 96px; }
-  .changelog > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px; }
-  .changelog > summary::-webkit-details-marker { display: none; }
-  .changelog > summary h2 { margin: 0; font-size: 1.02rem; text-transform: uppercase; letter-spacing: 0.3px; }
-  .changelog > summary::after { content: "▾"; color: var(--muted); font-weight: 900; transition: transform 0.15s; }
-  .changelog[open] > summary::after { transform: rotate(180deg); }
-  .cl-list { list-style: none; margin: 0; padding: 0 14px 14px; display: grid; gap: 10px; }
+  .hero-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .info-btn {
+    position: relative;
+    flex: none;
+    width: 30px; height: 30px;
+    margin-top: 2px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.6);
+    background: rgba(8, 6, 30, 0.3);
+    color: #fff;
+    font: italic 900 0.95rem Georgia, "Times New Roman", serif;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    padding: 0;
+  }
+  .info-btn:hover { background: rgba(8, 6, 30, 0.5); }
+  .info-btn .dot-new { position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--hi); box-shadow: 0 0 0 2px rgba(8, 6, 30, 0.6), 0 0 6px var(--hi); }
+  .info-btn .dot-new[hidden] { display: none; }
+  .cl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
   .cl-item { border: 1px solid var(--line); border-left: 4px solid var(--a2); border-radius: 12px; padding: 10px 12px; background: var(--soft); }
   .cl-item.latest { border-left-color: var(--gold); background: #fffbea; }
   .cl-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
@@ -632,7 +650,115 @@
   .cl-date { color: var(--muted); font-size: 0.76rem; font-weight: 700; }
   .cl-tag { font-size: 0.64rem; font-weight: 900; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: var(--hi); color: #172047; }
   .cl-item ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.86rem; line-height: 1.45; color: #253061; }
-  .foot { text-align: center; color: rgba(255, 255, 255, 0.55); font-size: 0.72rem; padding: 4px 0 10px; }
+
+  /* ---------- Bottom-Sheet ---------- */
+  .sheet { position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-end; justify-content: center; }
+  .sheet[hidden] { display: none; }
+  .sheet-backdrop { position: absolute; inset: 0; background: rgba(5, 3, 24, 0.62); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+  .sheet-panel { position: relative; width: min(640px, 100%); max-height: 92vh; overflow: auto; background: #fff; border-radius: 20px 20px 0 0; box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.4); padding-bottom: env(safe-area-inset-bottom); overscroll-behavior: contain; }
+  @media (min-width: 720px) { .sheet { align-items: center; } .sheet-panel { border-radius: 20px; max-height: 88vh; } }
+  .sheet-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; background: #fff; border-bottom: 1px solid var(--line); }
+  .sheet-head h2 { margin: 0; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.3px; }
+  .sheet-x { appearance: none; border: 0; background: var(--soft); width: 38px; height: 38px; border-radius: 50%; font-size: 1rem; cursor: pointer; color: var(--ink); }
+  .sheet-body { padding: 14px 16px 20px; display: grid; gap: 14px; }
+
+  /* ---------- Reiter schmal ---------- */
+  @media (max-width: 420px) { .tab { font-size: 0.7rem; } .tab .ico { font-size: 1.05rem; } }
+
+  /* ---------- Ich-Markierung ---------- */
+  .row.me > summary, .srow.me, .trophy-row.me, .tc-row.me { background: #fff8db; box-shadow: inset 4px 0 0 var(--gold); }
+  .nmline { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .nmline b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bdg { flex: none; font-size: 0.82rem; letter-spacing: 1px; }
+  .me-tag { display: inline-block; vertical-align: middle; flex: none; font-size: 0.58rem; font-weight: 900; background: var(--gold); color: #4a3300; border-radius: 999px; padding: 1px 6px; letter-spacing: 0.3px; }
+  .link-btn { grid-column: 1 / -1; appearance: none; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 9px; font: inherit; font-weight: 800; font-size: 0.86rem; color: var(--a2); cursor: pointer; }
+  .me-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: linear-gradient(120deg, #ffffff, #fff8db); box-shadow: var(--shadow); border: 2px solid var(--gold); }
+  .me-card[hidden] { display: none; }
+  .me-card.prompt { grid-template-columns: auto 1fr; cursor: pointer; background: #fff; border-style: dashed; }
+  .mc-main { display: grid; gap: 2px; min-width: 0; }
+  .mc-k { font-size: 0.64rem; font-weight: 900; text-transform: uppercase; color: var(--muted); letter-spacing: 0.3px; }
+  .mc-v { font-weight: 900; font-size: 1.02rem; }
+  .mc-s { font-size: 0.78rem; color: var(--muted); font-weight: 700; line-height: 1.4; }
+  .mc-s b { color: var(--ink); }
+  .mc-btn { appearance: none; border: 0; background: linear-gradient(120deg, var(--a2), var(--a3)); color: #fff; font: inherit; font-weight: 800; font-size: 0.78rem; padding: 9px 11px; border-radius: 10px; cursor: pointer; white-space: nowrap; }
+  .chip.btn-chip { appearance: none; font: inherit; color: #fff; cursor: pointer; }
+  .head-btn { appearance: none; border: 1px solid var(--line); background: var(--soft); border-radius: 999px; padding: 6px 12px; font: inherit; font-weight: 800; font-size: 0.8rem; cursor: pointer; color: var(--ink); }
+  .legend-badges { display: grid; gap: 4px; margin-top: 8px; }
+  .legend-badges .leg span { font-size: 1rem; }
+
+  .pick-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .pick { appearance: none; display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--soft); border-radius: 14px; padding: 4px 10px 4px 2px; font: inherit; font-weight: 800; color: var(--ink); cursor: pointer; text-align: left; min-width: 0; }
+  .pick .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pick[aria-pressed="true"] { border: 2px solid var(--gold); background: #fff8db; }
+  .sec-title { margin: 4px 0 -4px; font-size: 0.76rem; font-weight: 900; text-transform: uppercase; color: var(--muted); letter-spacing: 0.3px; }
+  .btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .btn { appearance: none; border: 1px solid var(--line); border-radius: 12px; padding: 11px 8px; font: inherit; font-weight: 800; font-size: 0.84rem; cursor: pointer; background: var(--soft); color: var(--ink); }
+  .btn.primary { background: linear-gradient(120deg, var(--a2), var(--a3)); color: #fff; border: 0; }
+  .share-canvas { width: 100%; height: auto; border-radius: 14px; display: block; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2); }
+  .steps { margin: 0; padding-left: 20px; line-height: 1.7; }
+
+  /* ---------- Profil & Duell ---------- */
+  .prof-head { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 16px; color: #fff; background: linear-gradient(120deg, var(--pc), #172047 85%); }
+  .prof-head h3 { margin: 0; font-size: 1.3rem; overflow-wrap: anywhere; }
+  .prof-head p { margin: 2px 0 0; font-size: 0.82rem; opacity: 0.92; font-weight: 700; }
+  .badge-list { display: grid; gap: 6px; }
+  .badge-item { display: flex; gap: 10px; align-items: center; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; font-size: 0.86rem; line-height: 1.3; }
+  .badge-item .bi { font-size: 1.4rem; }
+  .badge-item small { color: var(--muted); font-weight: 700; }
+  .hist { display: grid; }
+  .hist-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 0.86rem; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .hist-row small { color: var(--muted); font-weight: 700; }
+  .hist-bar { height: 10px; border-radius: 999px; background: var(--soft); overflow: hidden; }
+  .hist-bar i { display: block; height: 100%; border-radius: 999px; background: var(--pc); }
+  .hist-v { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .duel-sel { font: inherit; font-size: 0.95rem; font-weight: 700; padding: 10px; border: 1px solid var(--line); border-radius: 12px; width: 100%; background: #fff; color: var(--ink); }
+  .duel-box { display: grid; gap: 10px; }
+  .duel-names { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; font-size: 0.92rem; }
+  .duel-names > span { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .duel-names > span:last-child { justify-content: flex-end; }
+  .duel-names b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .duel-names .vs { color: var(--muted); font-weight: 900; font-size: 0.8rem; }
+  .duel-bar { display: flex; height: 32px; border-radius: 999px; overflow: hidden; font-weight: 900; font-size: 0.86rem; box-shadow: inset 0 0 0 1px rgba(0,0,0,.05); }
+  .duel-bar span { display: grid; place-items: center; min-width: 30px; }
+  .duel-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 7px 10px; align-items: center; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+  .duel-grid .l { text-align: right; font-weight: 900; }
+  .duel-grid .r { font-weight: 900; }
+  .duel-grid .m { color: var(--muted); font-size: 0.68rem; font-weight: 900; text-transform: uppercase; text-align: center; letter-spacing: 0.2px; }
+
+  /* ---------- Titelrechner ---------- */
+  .tc-alert { padding: 11px 12px; border-radius: 12px; background: linear-gradient(120deg, var(--a2), var(--a3)); color: #fff; font-weight: 700; font-size: 0.88rem; line-height: 1.45; margin-bottom: 10px; }
+  .tc-alert b { color: var(--hi); }
+  .tc-list { display: grid; gap: 7px; }
+  .tc-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 4px 10px 4px 2px; border: 1px solid var(--line); border-radius: 14px; background: var(--soft); cursor: pointer; }
+  .tc-n { display: grid; min-width: 0; }
+  .tc-n b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tc-n small { color: var(--muted); font-weight: 700; font-size: 0.74rem; line-height: 1.3; }
+  .tc-n small b { color: var(--ink); }
+  .pill { font-size: 0.62rem; font-weight: 900; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; white-space: nowrap; letter-spacing: 0.2px; }
+  .pill.lead { background: linear-gradient(180deg, #ffe066, var(--gold)); color: #4a3300; }
+  .pill.good { background: #d7f5e3; color: #11683a; }
+  .pill.hard { background: #fff0c2; color: #7a5600; }
+  .pill.theory { background: #ffe1e1; color: #a32929; max-width: 120px; white-space: normal; text-align: center; }
+  .pill.out { background: #eceef4; color: #6b7290; }
+  @media (max-width: 400px) { .pill { font-size: 0.56rem; padding: 3px 6px; } }
+
+  /* ---------- Ruhmeshalle ---------- */
+  .trophy-head, .trophy-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) repeat(5, 34px); gap: 6px; align-items: center; padding: 6px 14px; }
+  .trophy-head { font-size: 0.9rem; text-align: center; background: var(--soft); border-top: 1px solid var(--line); padding-top: 8px; padding-bottom: 8px; }
+  .trophy-head span:nth-child(2) { text-align: left; font-size: 0.66rem; font-weight: 900; text-transform: uppercase; color: var(--muted); }
+  .trophy-row { border-top: 1px solid var(--line); cursor: pointer; }
+  @media (max-width: 520px) { .trophy-head, .trophy-row { grid-template-columns: 28px minmax(0, 1fr) repeat(5, 26px); gap: 4px; padding-left: 10px; padding-right: 10px; } .trophy-row .av { display: none; } .tn { font-size: 0.88rem; } }
+  .tn { font-variant-numeric: tabular-nums; font-weight: 900; text-align: center; font-size: 0.95rem; }
+  .tn.zero { color: #c9cedc; font-weight: 700; }
+  .season-hof { appearance: none; width: 100%; font: inherit; color: var(--ink); text-align: left; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 14px; border: 0; border-top: 1px solid var(--line); background: #fff; cursor: pointer; }
+  .season-hof img { width: 44px; height: 44px; object-fit: contain; }
+  .season-hof > span:last-child { display: grid; gap: 3px; min-width: 0; }
+  .season-hof .sl { font-weight: 900; }
+  .season-hof .pods { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 0.84rem; font-weight: 800; }
+  .season-hof .pods small { color: var(--muted); font-weight: 700; }
+
+  .install-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 14px; }
+  .install-card[hidden] { display: none; }
 
   /* ---------- Seitliche Deko (nur sehr breite Bildschirme) ---------- */
   .deco-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
@@ -732,11 +858,14 @@
         <button id="gameMkworldBtn" class="game-btn" type="button" aria-pressed="false">Mario Kart World</button>
         <a class="game-btn" href="spielerkarte.html">Spielerkarte</a>
       </nav>
-      <h1 id="heroTitle">Mario Kart 8 Deluxe Turnier</h1>
+      <div class="hero-title">
+        <h1 id="heroTitle">Mario Kart 8 Deluxe Turnier</h1>
+        <button id="infoBtn" class="info-btn" type="button" aria-label="Updateverlauf anzeigen" title="Updateverlauf">i<span id="infoDot" class="dot-new" hidden></span></button>
+      </div>
       <div class="chips">
         <span id="chipNext" class="chip"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span id="chipNextText">Nächstes Turnier wird berechnet …</span></span>
         <span id="chipSeason" class="chip">🏆 <span id="chipSeasonText">Saisonende wird berechnet …</span></span>
-        <button id="chipNews" class="chip news" type="button" hidden><span class="dot-new"></span><span id="chipNewsText">Neu</span></button>
+        <button id="chipMe" class="chip btn-chip" type="button">👤 <span id="chipMeText">Wer bist du?</span></button>
       </div>
     </header>
 
@@ -748,6 +877,7 @@
       <button class="tab" role="tab" data-tab="saison" aria-selected="true"><span class="ico">🏁</span>Quartal</button>
       <button class="tab" role="tab" data-tab="stats" aria-selected="false"><span class="ico">📊</span>Statistik</button>
       <button class="tab" role="tab" data-tab="verlauf" aria-selected="false"><span class="ico">📈</span>Verlauf</button>
+      <button class="tab" role="tab" data-tab="ruhm" aria-selected="false"><span class="ico">🏛️</span>Ruhm</button>
     </nav>
 
     <!-- ===== JAHR ===== -->
@@ -761,6 +891,20 @@
         <div id="podium" class="podium"></div>
         <p id="raceNote" class="race" hidden></p>
         <div id="quarterTiles" class="quarters"></div>
+      </article>
+
+      <div id="meYear" class="me-card" hidden></div>
+
+      <article id="titleCard" class="card" hidden>
+        <div class="card-head">
+          <h2>🧮 Titelrechner</h2>
+          <div id="raceSeg" class="seg"><button type="button" data-race="year" aria-pressed="true">Jahr</button><button type="button" data-race="season" aria-pressed="false">Quartal</button></div>
+        </div>
+        <div class="card-body">
+          <div id="raceAlert" class="tc-alert"></div>
+          <div id="raceList" class="tc-list"></div>
+          <p id="tcNote" class="note"></p>
+        </div>
       </article>
 
       <article class="card yr">
@@ -786,6 +930,7 @@
     <!-- ===== QUARTAL ===== -->
     <section class="panel" data-panel="saison">
       <button id="yearBanner" class="yban" type="button" hidden></button>
+      <div id="meSeason" class="me-card" hidden></div>
 
       <article class="card">
         <div class="card-head">
@@ -819,11 +964,13 @@
           <p>Woche 1 jeder Saison läuft ohne Handicap. Ab Woche 2 bekommt jeder einen Faktor nach seiner Platzierung bei den Fahrpunkten des Abends:<br>
           Platz 1–3 = 0,90x · 4–6 = 1,00x · 7–10 = 1,10x · 11–15 = 1,20x · 16–19 = 1,30x.<br>
           <b>HCP</b> = Punkte, die das Handicap in dieser Woche gebracht oder gekostet hat. <b>HCP ges.</b> = Summe über die Saison. <b>Ohne HCP</b> = Platz, wenn nur die Fahrpunkte zählen würden.</p>
+          <p><b style="color:var(--ink)">Abzeichen neben dem Namen:</b></p>
+          <div id="badgeLegend" class="legend-badges"></div>
         </details>
       </article>
 
       <article id="reportCard" class="card">
-        <div class="card-head"><h2 id="reportTitle">Spielbericht</h2></div>
+        <div class="card-head"><h2 id="reportTitle">Spielbericht</h2><button id="shareBtn" class="head-btn" type="button">📸 Als Bild teilen</button></div>
         <div class="card-body">
           <p id="reportText" class="report-text"></p>
           <div id="highlights" class="tiles"></div>
@@ -885,15 +1032,43 @@
       </article>
     </section>
 
-    <details id="changelog" class="card changelog">
-      <summary><h2>📝 Updateverlauf</h2><span id="clCurrent" class="meta"></span></summary>
-      <ol id="clList" class="cl-list"></ol>
-    </details>
+    <!-- ===== RUHMESHALLE ===== -->
+    <section class="panel" data-panel="ruhm" hidden>
+      <article class="card">
+        <div class="card-head"><h2>🏛️ Pokalschrank</h2><span class="meta">Alle abgeschlossenen Wertungen</span></div>
+        <div class="trophy-head"><span></span><span>Spieler</span><span title="Jahressiege">🏆</span><span title="Quartalssiege">🥇</span><span title="2. Platz im Quartal">🥈</span><span title="3. Platz im Quartal">🥉</span><span title="Tagessiege">🏁</span></div>
+        <div id="hallTrophies"></div>
+      </article>
+      <article class="card">
+        <div class="card-head"><h2>Jahressieger</h2></div>
+        <div class="card-body"><div id="hallYears" class="tiles"></div></div>
+      </article>
+      <article class="card">
+        <div class="card-head"><h2>Alle Quartale</h2><span class="meta">Antippen öffnet die Tabelle</span></div>
+        <div id="hallSeasons"></div>
+      </article>
+      <article class="card">
+        <div class="card-head"><h2>Ewige Rekorde</h2></div>
+        <div class="card-body"><div id="hallRecords" class="tiles"></div></div>
+      </article>
+    </section>
 
-    <div class="foot">Daten aus spieler.csv &amp; turniere.csv</div>
+    <div id="installCard" class="card install-card" hidden>
+      <span style="font-size:1.8rem">📲</span>
+      <span class="mc-main"><span class="mc-v">Als App auf den Startbildschirm</span><span class="mc-s">Öffnet sich wie eine App – ohne Browserleiste.</span></span>
+      <button id="installBtn" class="mc-btn" type="button">Installieren</button>
+    </div>
   </main>
 
   <div id="lineTooltip" class="line-tooltip" hidden></div>
+
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-backdrop" data-close></div>
+    <div id="sheetPanel" class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-head"><h2 id="sheetTitle"></h2><button type="button" class="sheet-x" data-close aria-label="Schließen">✕</button></div>
+      <div id="sheetBody" class="sheet-body"></div>
+    </div>
+  </div>
 
   <script>
     const CONFIG = {
@@ -963,24 +1138,22 @@
     // Updateverlauf: neueste Einträge oben. Für ein neues Update einfach einen Block oben ergänzen.
     const CHANGELOG = [
       {
-        version: "2.1",
-        date: "2026-12-02",
-        changes: [
-          "MK8-Deluxe-Turniere starten jetzt mittwochs um 20:00 Uhr (vorher 20:30 Uhr). Countdown und verbleibende Turniertage sind angepasst.",
-          "Neu: dieser Updateverlauf."
-        ]
-      },
-      {
         version: "2.0",
         date: "2026-12-02",
         changes: [
-          "Komplett neues, aufgeräumtes Design – optimiert fürs Smartphone.",
-          "Neue Ansicht „Jahr“: Podest, Titelrennen, Quartalssieger und komplette Jahrestabelle mit Prognose.",
-          "Bereiche als Reiter: Jahr · Quartal · Statistik · Verlauf.",
-          "Tabelle auf dem Handy kompakt – Zeile antippen zeigt Handicap, Abstände und Platz ohne Handicap.",
-          "Pfeiltasten zum Blättern zwischen Turnieren.",
+          "Komplett neues, aufgeräumtes Design – optimiert fürs Smartphone, Bereiche als Reiter: Jahr · Quartal · Statistik · Verlauf · Ruhm.",
+          "Jahreswertung im Mittelpunkt: Podest, Titelrennen, Quartalssieger, komplette Jahrestabelle und Prognose.",
+          "Titelrechner: wer noch Jahres- bzw. Quartalssieger werden kann und welcher Schnitt dafür nötig ist.",
+          "„Wer bist du?“: eigenen Namen markieren – deine Zeile wird hervorgehoben, oben stehen dein Platz und der Abstand nach vorn.",
+          "Spielerprofil mit Karriere-Statistik, Platzierungen je Quartal und Duell-Vergleich (Namen antippen).",
+          "Ruhmeshalle: Pokalschrank, alle Jahres- und Quartalssieger, ewige Rekorde.",
+          "Abzeichen neben dem Namen: 👑 Tabellenführer, 🔥 Siegesserie, 🎯 300er-Club, 💯 Dauerbrenner, 🚀 Raketenstart, 🥇 Titelverteidiger, 🏆 Jahressieger.",
+          "Wochenergebnis als Bild für den Gruppenchat (im Spielbericht).",
+          "Als App auf dem Startbildschirm installierbar – mit eigenem App-Symbol.",
+          "Tabelle auf dem Handy kompakt – Zeile antippen zeigt Handicap, Abstände und Platz ohne Handicap. Pfeiltasten zum Blättern zwischen Turnieren.",
+          "MK8-Deluxe-Turniere starten jetzt mittwochs um 20:00 Uhr (vorher 20:30 Uhr).",
           "Ausgefallene Abende (alle Spieler 0 Punkte) zählen nicht mehr als Turnier.",
-          "Farbige Initialen, falls ein Fahrerbild nicht lädt. Konfetti nur noch beim Öffnen eines abgeschlossenen Quartals."
+          "Updateverlauf hinter dem kleinen (i) oben rechts."
         ]
       }
     ];
@@ -1002,6 +1175,9 @@
       avatarById: new Map(),
       statsExpanded: false,
       activePlayerId: null,
+      meId: null,
+      badges: new Map(),
+      raceScope: "year",
       tab: "saison"
     };
 
@@ -1738,7 +1914,7 @@
             ? (ranking[1] ? `+${fmt(p.gapToBehind)} vor P2` : "")
             : `−${fmt(p.gapToLeader)}`;
           return `
-            <div class="pod ${cls[i]}">
+            <div class="pod ${cls[i]}" data-profile="${escapeHtml(p.id)}" style="cursor:pointer">
               <div class="crown">${isFirst ? "👑" : ""}</div>
               ${avatarHtml(p, isFirst ? "xl" : "lg")}
               <div class="name">${escapeHtml(displayName(p))}</div>
@@ -1803,10 +1979,10 @@
         }).join("");
         const hcp = p.total - p.rawTotal;
         return `
-          <details class="row">
+          <details class="row${p.id === state.meId ? " me" : ""}">
             <summary>
               ${rankBadge(p.yearRank)}
-              <span class="who">${avatarHtml(p)}<span class="nm"><b>${escapeHtml(displayName(p))}</b><small class="m-only">${qPlaces ? `Quartalsplätze: ${qPlaces}` : escapeHtml(p.name)}</small><small class="d-only">${escapeHtml(p.name)}</small></span></span>
+              <span class="who">${avatarHtml(p)}<span class="nm"><span class="nmline"><b>${escapeHtml(displayName(p))}</b>${meTag(p.id)}</span><small class="m-only">${qPlaces ? `Quartalsplätze: ${qPlaces}` : escapeHtml(p.name)}</small><small class="d-only">${escapeHtml(p.name)}</small></span></span>
               ${qCells}
               <span class="w">${p.starts}</span>
               <span class="w">${p.yearRank === 1 ? "–" : `−${fmt(p.gapToLeader)}`}</span>
@@ -1818,6 +1994,7 @@
               <div><span>Vorsprung nach hinten</span><strong>${p.gapToBehind ? fmt(p.gapToBehind) : "–"}</strong></div>
               <div><span>Ohne Handicap</span><strong>${fmt(p.rawTotal)}</strong></div>
               <div><span>Handicap-Bilanz</span><strong class="${signClass(hcp)}">${formatSigned(hcp)}</strong></div>
+              <button type="button" class="link-btn" data-profile="${escapeHtml(p.id)}">👤 Profil & Duell ansehen</button>
             </div>
           </details>`;
       }).join("") : `<div class="empty">Sobald Ergebnisse für ${year} eingetragen sind, erscheint hier die Jahrestabelle.</div>`;
@@ -1926,10 +2103,10 @@
         else if (p.pointsWeek !== p.rawPointsWeek) mobileSub = `KW ${week}: ${fmt(p.rawPointsWeek)} → ${fmt(p.pointsWeek)} Pkt.`;
         else mobileSub = `KW ${week}: ${fmt(p.rawPointsWeek)} Pkt.`;
         return `
-          <details class="row">
+          <details class="row${p.id === state.meId ? " me" : ""}">
             <summary>
               ${rankBadge(p.rank)}
-              <span class="who">${avatarHtml(p)}<span class="nm"><b>${escapeHtml(displayName(p))}</b><small class="m-only">${escapeHtml(mobileSub)}</small><small class="d-only">${escapeHtml(p.name)}</small></span></span>
+              <span class="who">${avatarHtml(p)}<span class="nm"><span class="nmline"><b>${escapeHtml(displayName(p))}</b>${meTag(p.id)}${badgeHtml(p.id)}</span><small class="m-only">${escapeHtml(mobileSub)}</small><small class="d-only">${escapeHtml(p.name)}</small></span></span>
               <span class="w">${started ? fmt(p.rawPointsWeek) : "–"}</span>
               <span class="w">${formatMultiplier(p.multiplierWeek)}<small>${multiSub}</small></span>
               <span class="w ${signClass(p.handicapPointsWeek)}">${formatSigned(p.handicapPointsWeek)}</span>
@@ -1948,6 +2125,7 @@
               <div><span>Vorsprung nach hinten</span><strong>${gapBehind === null ? "–" : fmt(gapBehind)}</strong></div>
               <div><span>Handicap gesamt</span><strong class="${signClass(p.handicapPointsTotal)}">${formatSigned(p.handicapPointsTotal)}</strong></div>
               <div><span>Ohne Handicap</span><strong>${p.rawRank}. Platz · ${fmt(p.rawPointsTotal)}</strong></div>
+              <button type="button" class="link-btn" data-profile="${escapeHtml(p.id)}">👤 Profil & Duell ansehen</button>
             </div>
           </details>`;
       }).join("");
@@ -2144,9 +2322,9 @@
           ? `<span class="form-bar" style="height:${Math.max(14, Math.round((f.raw / seasonMax) * 100))}%;background:${escapeHtml(r.color)}" title="KW ${f.week}: ${fmt(f.raw)} Pkt."></span>`
           : `<span class="form-bar miss" title="KW ${f.week}: nicht gestartet"></span>`).join("");
         return `
-          <div class="srow">
+          <div class="srow${r.id === state.meId ? " me" : ""}" data-profile="${escapeHtml(r.id)}" style="cursor:pointer">
             ${rankBadge(r.rank)}
-            <span class="who"><span class="dot" style="background:${escapeHtml(r.color)}"></span><span class="nm"><b>${escapeHtml(displayName(r))}</b></span></span>
+            <span class="who"><span class="dot" style="background:${escapeHtml(r.color)}"></span><span class="nm"><span class="nmline"><b>${escapeHtml(displayName(r))}</b>${meTag(r.id)}${badgeHtml(r.id)}</span></span></span>
             <div class="snums">
               <span class="snum"><i>Starts</i>${r.starts}/${weekCount}</span>
               <span class="snum"><i>Ø Pkt.</i>${r.starts ? fmt(r.avg) : "–"}</span>
@@ -2309,10 +2487,686 @@
     }
 
     /* =========================================================
+       Bottom-Sheet (Profil, Auswahl, Bild, Installation)
+       ========================================================= */
+    /* =========================================================
+       1) „Das bin ich“
+       ========================================================= */
+    let directoryCache = null;
+    function playerDirectory() {
+      if (directoryCache) return directoryCache;
+      directoryCache = activePlayerRows().map((row, idx) => {
+        const { username, id } = playerIdentity(row, idx);
+        const character = String(row.charakter || row.character || "").trim();
+        const meta = characterMetaFor(character);
+        return {
+          id, username,
+          name: row.name || row.spieler || username,
+          character,
+          color: String(row.farbe_hex || "").trim() || meta?.color || COLOR_POOL[idx % COLOR_POOL.length],
+          faceAnchor: meta?.faceAnchor || "center"
+        };
+      });
+      return directoryCache;
+    }
+    function playerById(id) { return playerDirectory().find((p) => p.id === id) || null; }
+
+    function loadMe() {
+      try { state.meId = localStorage.getItem("mk-me") || null; } catch { state.meId = null; }
+    }
+    function setMe(id) {
+      state.meId = id || null;
+      try { id ? localStorage.setItem("mk-me", id) : localStorage.removeItem("mk-me"); } catch { /* egal */ }
+      updateMeChip();
+      renderAll();
+    }
+    function updateMeChip() {
+      const me = state.meId && playerById(state.meId);
+      $("chipMeText").textContent = me ? `Du: ${displayName(me)}` : "Wer bist du?";
+    }
+    function openMePicker() {
+      const dir = playerDirectory();
+      openSheet("Wer bist du?", `
+        <p class="note" style="margin:0">Wird nur auf diesem Gerät gespeichert. Deine Zeile wird dann überall hervorgehoben und oben siehst du deinen Stand.</p>
+        <div class="pick-list">${dir.map((p) => `<button type="button" class="pick" data-pick="${escapeHtml(p.id)}" aria-pressed="${p.id === state.meId}">${avatarHtml(p)}<span class="t">${escapeHtml(displayName(p))}</span></button>`).join("")}</div>
+        ${state.meId ? `<button type="button" class="btn" data-pick="">Auswahl entfernen</button>` : ""}`);
+    }
+    function meTag(id) { return id === state.meId ? `<span class="me-tag">DU</span>` : ""; }
+
+    function meCardContent(label, ranked, rankKey, totalKey, extra = "") {
+      const me = playerById(state.meId);
+      const i = ranked.findIndex((p) => p.id === state.meId);
+      if (i < 0) {
+        return `${avatarHtml(me, "lg")}<span class="mc-main"><span class="mc-k">${escapeHtml(label)}</span><span class="mc-v">${escapeHtml(displayName(me))}</span><span class="mc-s">Noch keine Punkte in dieser Wertung.</span></span><button type="button" class="mc-btn" data-profile="${escapeHtml(me.id)}">Profil</button>`;
+      }
+      const p = ranked[i];
+      const ahead = ranked[i - 1];
+      const behind = ranked[i + 1];
+      let sub;
+      if (!ahead) sub = behind ? `Du führst – ${fmt(p[totalKey] - behind[totalKey])} Punkte vor ${escapeHtml(displayName(behind))}.` : "Du führst.";
+      else {
+        sub = `<b>${fmt(ahead[totalKey] - p[totalKey])}</b> bis Platz ${ahead[rankKey]} (${escapeHtml(displayName(ahead))})`;
+        if (behind) sub += ` · ${fmt(p[totalKey] - behind[totalKey])} Vorsprung auf Platz ${behind[rankKey]}`;
+      }
+      return `${avatarHtml(p, "lg")}<span class="mc-main"><span class="mc-k">${escapeHtml(label)}</span><span class="mc-v">Platz ${p[rankKey]} von ${ranked.length} · ${fmt(p[totalKey])} Pkt.</span><span class="mc-s">${sub}${extra}</span></span><button type="button" class="mc-btn" data-profile="${escapeHtml(p.id)}">Profil</button>`;
+    }
+
+    function renderMeCards() {
+      const seasonBox = $("meSeason");
+      const yearBox = $("meYear");
+      const me = state.meId && playerById(state.meId);
+      if (!me) {
+        seasonBox.className = "me-card prompt";
+        seasonBox.innerHTML = `<span style="font-size:1.7rem">👤</span><span class="mc-main"><span class="mc-v">Markiere dich selbst</span><span class="mc-s">Dann siehst du sofort deinen Platz und wie viele Punkte dir nach vorn fehlen.</span></span>`;
+        seasonBox.hidden = false;
+        yearBox.hidden = true;
+        return;
+      }
+      seasonBox.className = "me-card";
+      if (state.weekColumns.length) {
+        const ranked = rankByWeek(state.selectedWeekIndex);
+        const p = ranked.find((x) => x.id === me.id);
+        const week = state.weekColumns[state.selectedWeekIndex].week;
+        const extra = p ? `<br>KW ${week}: ${p.rawPointsWeek ? `${fmt(p.rawPointsWeek)} → ${fmt(p.pointsWeek)} Pkt.` : "nicht gestartet"}` : "";
+        seasonBox.innerHTML = meCardContent(`Du im ${state.selectedSeasonLabel}`, ranked, "rank", "pointsTotal", extra);
+      } else {
+        seasonBox.innerHTML = `${avatarHtml(me, "lg")}<span class="mc-main"><span class="mc-k">Du im ${escapeHtml(state.selectedSeasonLabel)}</span><span class="mc-v">${escapeHtml(displayName(me))}</span><span class="mc-s">Noch keine Turniere in diesem Quartal.</span></span>`;
+      }
+      seasonBox.hidden = false;
+
+      const yr = yearData(state.selectedYear).ranking;
+      if (yr.length) {
+        yearBox.className = "me-card";
+        yearBox.innerHTML = meCardContent(`Du in der Jahreswertung ${state.selectedYear}`, yr, "yearRank", "total");
+        yearBox.hidden = false;
+      } else yearBox.hidden = true;
+    }
+
+    /* =========================================================
+       7) Abzeichen
+       ========================================================= */
+    const BADGES = {
+      leader: { icon: "👑", label: "Tabellenführer", desc: "Führt das Quartal nach dem gewählten Turnier an." },
+      streak: { icon: "🔥", label: "Siegesserie", desc: "3 Tagessiege in Folge in diesem Quartal." },
+      club300: { icon: "🎯", label: "300er-Club", desc: "Mindestens 300 Fahrpunkte an einem Abend in diesem Quartal." },
+      ironman: { icon: "💯", label: "Dauerbrenner", desc: "Kein Turnier dieses Quartals verpasst (ab 3 Turnieren)." },
+      rocket: { icon: "🚀", label: "Raketenstart", desc: "Mindestens 3 Plätze im gewählten Turnier gutgemacht." },
+      champ: { icon: "🥇", label: "Titelverteidiger", desc: "Hat das vorherige Quartal gewonnen." },
+      yearchamp: { icon: "🏆", label: "Amtierender Jahressieger", desc: "Hat die Jahreswertung des Vorjahres gewonnen." }
+    };
+    const BADGE_ORDER = Object.keys(BADGES);
+
+    function computeBadges(weekIndex) {
+      const map = new Map();
+      const add = (id, key) => {
+        if (!map.has(id)) map.set(id, []);
+        if (!map.get(id).includes(key)) map.get(id).push(key);
+      };
+      if (!state.weekColumns.length) return map;
+      const ranked = rankByWeek(weekIndex);
+      if (ranked[0]) add(ranked[0].id, "leader");
+
+      const winners = [];
+      for (let w = 0; w <= weekIndex; w += 1) {
+        const best = Math.max(0, ...state.players.map((p) => p.rawWeekScores[w] || 0));
+        winners.push(new Set(state.players.filter((p) => best > 0 && (p.rawWeekScores[w] || 0) === best).map((p) => p.id)));
+      }
+      state.players.forEach((p) => {
+        let run = 0;
+        let maxRun = 0;
+        winners.forEach((set) => { run = set.has(p.id) ? run + 1 : 0; maxRun = Math.max(maxRun, run); });
+        if (maxRun >= 3) add(p.id, "streak");
+        const raws = p.rawWeekScores.slice(0, weekIndex + 1);
+        if (raws.some((r) => r >= 300)) add(p.id, "club300");
+        if (raws.length >= 3 && raws.every((r) => r > 0)) add(p.id, "ironman");
+      });
+      if (weekIndex > 0) {
+        const prev = new Map(rankByWeek(weekIndex - 1).map((p) => [p.id, p.rank]));
+        ranked.forEach((p) => { if ((prev.get(p.id) || p.rank) - p.rank >= 3) add(p.id, "rocket"); });
+      }
+      const prevKey = previousSeasonKey(state.selectedSeasonKey);
+      if (prevKey && prevKey !== currentSeasonKey()) {
+        const champ = finalSeasonRankingFromData(cachedBuild(prevKey).players)[0];
+        if (champ) add(champ.id, "champ");
+      }
+      const prevYear = (state.selectedYear || 0) - 1;
+      const yearChamp = yearData(prevYear).ranking[0];
+      if (yearChamp && prevYear < currentYear()) add(yearChamp.id, "yearchamp");
+      map.forEach((list) => list.sort((a, b) => BADGE_ORDER.indexOf(a) - BADGE_ORDER.indexOf(b)));
+      return map;
+    }
+    function badgeHtml(id) {
+      const keys = state.badges.get(id) || [];
+      if (!keys.length) return "";
+      return `<span class="bdg" title="${escapeHtml(keys.map((k) => BADGES[k].label).join(", "))}">${keys.map((k) => BADGES[k].icon).join("")}</span>`;
+    }
+    function badgeLegendHtml() {
+      return BADGE_ORDER.map((k) => `<span class="leg"><span>${BADGES[k].icon}</span> <b>${BADGES[k].label}</b> – ${BADGES[k].desc}</span>`).join("");
+    }
+
+    /* =========================================================
+       Karriere-Daten (für Profil, Duell, Ruhmeshalle)
+       ========================================================= */
+    function allDataSeasonKeys() {
+      return availableYears().flatMap((y) => [1, 2, 3, 4].map((q) => `q${q}-${y}`)).filter(seasonHasData);
+    }
+    const dailyCache = new Map();
+    function seasonDaily(key) {
+      const ck = `${state.selectedGame}|${key}`;
+      if (dailyCache.has(ck)) return dailyCache.get(ck);
+      const data = cachedBuild(key);
+      const res = new Map();
+      data.weekColumns.forEach((w, i) => {
+        const sc = data.players.map((p) => ({ id: p.id, raw: p.rawWeekScores[i] || 0 })).filter((s) => s.raw > 0);
+        if (!sc.length) return;
+        const best = Math.max(...sc.map((s) => s.raw));
+        sc.forEach((s) => {
+          const r = res.get(s.id) || { wins: 0, podiums: 0, starts: 0, sum: 0, best: 0, bestDate: "", winFlags: [] };
+          r.starts += 1;
+          r.sum += s.raw;
+          if (s.raw === best) r.wins += 1;
+          if (sc.filter((o) => o.raw > s.raw).length < 3) r.podiums += 1;
+          if (s.raw > r.best) { r.best = s.raw; r.bestDate = w.date; }
+          res.set(s.id, r);
+        });
+        data.players.forEach((p) => {
+          const r = res.get(p.id);
+          if (r) r.winFlags[i] = (p.rawWeekScores[i] || 0) === best;
+        });
+      });
+      dailyCache.set(ck, res);
+      return res;
+    }
+    function longestWinStreak(key, id) {
+      const data = cachedBuild(key);
+      const p = data.players.find((x) => x.id === id);
+      if (!p) return 0;
+      let run = 0;
+      let max = 0;
+      data.weekColumns.forEach((_, i) => {
+        const best = Math.max(0, ...data.players.map((x) => x.rawWeekScores[i] || 0));
+        run = best > 0 && (p.rawWeekScores[i] || 0) === best ? run + 1 : 0;
+        max = Math.max(max, run);
+      });
+      return max;
+    }
+
+    function careerStats(id) {
+      const cur = currentSeasonKey();
+      const seasons = [];
+      let wins = 0, podiums = 0, starts = 0, sum = 0, best = 0, bestDate = "", qWins = 0, qPods = 0;
+      allDataSeasonKeys().forEach((k) => {
+        const rk = finalSeasonRankingFromData(cachedBuild(k).players);
+        const me = rk.find((p) => p.id === id);
+        const d = seasonDaily(k).get(id);
+        if (d) {
+          wins += d.wins; podiums += d.podiums; starts += d.starts; sum += d.sum;
+          if (d.best > best) { best = d.best; bestDate = d.bestDate; }
+        }
+        if (me) {
+          const live = k === cur;
+          seasons.push({ key: k, rank: me.seasonRank, total: me.total, field: rk.length, live });
+          if (!live && me.seasonRank === 1) qWins += 1;
+          if (!live && me.seasonRank <= 3) qPods += 1;
+        }
+      });
+      let yWins = 0;
+      availableYears().filter((y) => y < currentYear()).forEach((y) => {
+        const top = yearData(y).ranking[0];
+        if (top && top.id === id) yWins += 1;
+      });
+      return { seasons, wins, podiums, starts, avg: starts ? sum / starts : 0, best, bestDate, qWins, qPods, yWins };
+    }
+
+    function duelStats(a, b) {
+      const cur = currentSeasonKey();
+      const res = { both: 0, aw: 0, bw: 0, ties: 0, diff: 0, aBest: null, bBest: null, sa: 0, sb: 0 };
+      allDataSeasonKeys().forEach((k) => {
+        const data = cachedBuild(k);
+        const pa = data.players.find((p) => p.id === a);
+        const pb = data.players.find((p) => p.id === b);
+        if (!pa || !pb) return;
+        data.weekColumns.forEach((w, i) => {
+          const ra = pa.rawWeekScores[i] || 0;
+          const rb = pb.rawWeekScores[i] || 0;
+          if (!(ra > 0 && rb > 0)) return;
+          res.both += 1;
+          res.diff += ra - rb;
+          if (ra > rb) { res.aw += 1; if (!res.aBest || ra - rb > res.aBest.gap) res.aBest = { gap: ra - rb, date: w.date }; }
+          else if (rb > ra) { res.bw += 1; if (!res.bBest || rb - ra > res.bBest.gap) res.bBest = { gap: rb - ra, date: w.date }; }
+          else res.ties += 1;
+        });
+        if (k !== cur) {
+          const rk = finalSeasonRankingFromData(data.players);
+          const ia = rk.find((p) => p.id === a);
+          const ib = rk.find((p) => p.id === b);
+          if (ia && ib) ia.seasonRank < ib.seasonRank ? (res.sa += 1) : (res.sb += 1);
+        }
+      });
+      return res;
+    }
+
+    /* =========================================================
+       4) Spielerprofil & Duell
+       ========================================================= */
+    function longDateShort(iso) { const p = parseIsoDateParts(iso); return p ? `${String(p.day).padStart(2, "0")}.${String(p.month).padStart(2, "0")}.${String(p.year).slice(-2)}` : ""; }
+
+    function openProfile(id) {
+      const p = playerById(id);
+      if (!p) return;
+      const c = careerStats(id);
+      const gameLabel = GAME_CONFIG[state.selectedGame]?.short || "";
+      const badges = state.badges.get(id) || [];
+      const opponents = playerDirectory().filter((o) => o.id !== id && careerStats(o.id).starts > 0);
+
+      let defaultOpp = state.meId && state.meId !== id ? state.meId : null;
+      if (!defaultOpp && state.weekColumns.length) {
+        const ranked = rankByWeek(state.selectedWeekIndex);
+        const i = ranked.findIndex((x) => x.id === id);
+        defaultOpp = (ranked[i - 1] || ranked[i + 1])?.id || null;
+      }
+      if (!defaultOpp || !opponents.some((o) => o.id === defaultOpp)) defaultOpp = opponents[0]?.id || null;
+
+      const hist = [...c.seasons].reverse().map((s) => {
+        const medal = !s.live && s.rank <= 3 ? ["🥇", "🥈", "🥉"][s.rank - 1] : "";
+        const width = Math.max(6, Math.round(((s.field - s.rank + 1) / s.field) * 100));
+        return `<div class="hist-row"><span><b>${seasonLabelFromKey(s.key)}</b>${s.live ? `<small> läuft</small>` : ""}</span><span class="hist-bar"><i style="width:${width}%"></i></span><span class="hist-v">${medal} ${s.rank}. · ${fmt(s.total)}</span></div>`;
+      }).join("");
+
+      openSheet("Spielerprofil", `
+        <div class="prof-head" style="--pc:${escapeHtml(p.color)}">
+          ${avatarHtml(p, "xl")}
+          <div style="min-width:0"><h3>${escapeHtml(displayName(p))} ${badgeHtml(id)}</h3><p>${escapeHtml(p.name)}${p.character ? ` · ${escapeHtml(p.character)}` : ""}</p><p>Alle Saisons · ${escapeHtml(gameLabel)}</p></div>
+        </div>
+        <div class="tiles">
+          ${tile({ label: "🏆 Jahressiege", value: String(c.yWins), sub: "abgeschlossene Jahre" }, c.yWins ? "gold" : "")}
+          ${tile({ label: "🥇 Quartalssiege", value: String(c.qWins), sub: `${c.qPods}× auf dem Podest` }, c.qWins ? "gold" : "")}
+          ${tile({ label: "🏁 Tagessiege", value: String(c.wins), sub: `${c.podiums} Abende in den Top 3` })}
+          ${tile({ label: "🎮 Starts", value: String(c.starts), sub: `in ${c.seasons.length} Quartalen` })}
+          ${tile({ label: "📊 Ø Fahrpunkte", value: fmt(c.avg), sub: "pro Start, ohne Handicap" })}
+          ${tile({ label: "🔥 Bestwert", value: fmt(c.best), sub: c.bestDate ? `am ${longDateShort(c.bestDate)}` : "–" })}
+        </div>
+        ${badges.length ? `<h4 class="sec-title">Abzeichen · ${escapeHtml(state.selectedSeasonLabel)}</h4><div class="badge-list">${badges.map((k) => `<div class="badge-item"><span class="bi">${BADGES[k].icon}</span><span><b>${BADGES[k].label}</b><br><small>${BADGES[k].desc}</small></span></div>`).join("")}</div>` : ""}
+        <h4 class="sec-title">Platzierung je Quartal</h4>
+        <div class="hist" style="--pc:${escapeHtml(p.color)}">${hist || `<p class="note">Noch keine Quartale.</p>`}</div>
+        <h4 class="sec-title">⚔️ Duell</h4>
+        ${opponents.length ? `<select id="duelSel" class="duel-sel" aria-label="Gegner wählen">${opponents.map((o) => `<option value="${escapeHtml(o.id)}" ${o.id === defaultOpp ? "selected" : ""}>${escapeHtml(displayName(o))}${o.id === state.meId ? " (du)" : ""}</option>`).join("")}</select><div id="duelBox" class="duel-box"></div>` : `<p class="note">Keine Gegner mit Daten.</p>`}
+      `);
+      const sel = $("duelSel");
+      if (sel) {
+        const draw = () => renderDuel(id, sel.value);
+        sel.addEventListener("change", draw);
+        draw();
+      }
+    }
+
+    function renderDuel(a, b) {
+      const pa = playerById(a);
+      const pb = playerById(b);
+      const d = duelStats(a, b);
+      const box = $("duelBox");
+      if (!d.both) {
+        box.innerHTML = `<p class="note">${escapeHtml(displayName(pa))} und ${escapeHtml(displayName(pb))} sind noch nie am selben Abend gefahren.</p>`;
+        return;
+      }
+      const avgDiff = d.diff / d.both;
+      const seg = (n, color) => (n ? `<span style="flex:${n};background:${escapeHtml(color)};color:${textOn(color)}">${n}</span>` : "");
+      box.innerHTML = `
+        <div class="duel-names"><span>${avatarHtml(pa)}<b>${escapeHtml(displayName(pa))}</b></span><span class="vs">vs.</span><span><b>${escapeHtml(displayName(pb))}</b>${avatarHtml(pb)}</span></div>
+        <div class="duel-bar">${seg(d.aw, pa.color)}${seg(d.ties, "#9aa3b5")}${seg(d.bw, pb.color)}</div>
+        <div class="duel-grid">
+          <span class="l">${d.aw}</span><span class="m">Abende vorne</span><span class="r">${d.bw}</span>
+          <span class="l">${avgDiff > 0 ? `+${fmt(avgDiff)}` : "–"}</span><span class="m">Ø Vorsprung</span><span class="r">${avgDiff < 0 ? `+${fmt(-avgDiff)}` : "–"}</span>
+          <span class="l">${d.sa}</span><span class="m">Quartale vorne</span><span class="r">${d.sb}</span>
+          <span class="l">${d.aBest ? `+${fmt(d.aBest.gap)}` : "–"}</span><span class="m">Höchster Sieg</span><span class="r">${d.bBest ? `+${fmt(d.bBest.gap)}` : "–"}</span>
+        </div>
+        <p class="note">${d.both} gemeinsame Abende${d.ties ? `, ${d.ties} × Gleichstand` : ""}. Gewertet werden die Fahrpunkte ohne Handicap.</p>`;
+    }
+
+    /* =========================================================
+       2) Titelrechner
+       ========================================================= */
+    function titleRace(entries, remaining, maxPer) {
+      const L = entries[0];
+      const list = entries.map((e, i) => {
+        if (i === 0) return { ...e, status: "lead", gap: 0 };
+        const gap = L.total - e.total;
+        if (e.total + remaining * maxPer < L.total) return { ...e, gap, status: "out" };
+        const need = (L.total + L.avg * remaining - e.total) / remaining;
+        let status = "theory";
+        if (need <= e.avg) status = "good";
+        else if (need <= maxPer) status = "hard";
+        return { ...e, gap, need, status };
+      });
+      const second = entries[1];
+      const clinched = !second || second.total + remaining * maxPer < L.total;
+      const matchball = !clinched && second && remaining >= 1 && L.total - second.total > (remaining - 1) * maxPer - L.avg;
+      return { list, clinched, matchball, L, second };
+    }
+
+    function raceInput(scope) {
+      const cur = currentSeasonKey();
+      const curData = cachedBuild(cur);
+      const last = curData.weekColumns.length - 1;
+      const avgById = new Map(curData.players.map((p) => [p.id, last >= 0 ? recentAverage(p.weekScores, last) : 0]));
+      if (scope === "season") {
+        if (!curData.weekColumns.length) return null;
+        const remaining = remainingTournamentsInSeason(cur, state.selectedGame);
+        const ranking = finalSeasonRankingFromData(curData.players);
+        let maxPer = 0, maxWho = null, maxDate = "";
+        curData.players.forEach((p) => p.weekScores.forEach((s, i) => { if (s > maxPer) { maxPer = s; maxWho = p; maxDate = curData.weekColumns[i].date; } }));
+        return { label: seasonLabelFromKey(cur), remaining, maxPer, maxWho, maxDate, entries: ranking.map((p) => ({ p, id: p.id, total: p.total, avg: avgById.get(p.id) || 0 })) };
+      }
+      const year = currentYear();
+      const yd = yearData(year);
+      if (!yd.ranking.length) return null;
+      const remaining = remainingTournamentsInYear(year, state.selectedGame);
+      let maxPer = 0, maxWho = null, maxDate = "";
+      yd.quarters.forEach((q) => q.data.players.forEach((p) => p.weekScores.forEach((s, i) => { if (s > maxPer) { maxPer = s; maxWho = p; maxDate = q.data.weekColumns[i].date; } })));
+      return { label: `Jahr ${year}`, remaining, maxPer, maxWho, maxDate, entries: yd.ranking.map((p) => ({ p, id: p.id, total: p.total, avg: avgById.get(p.id) || 0 })) };
+    }
+
+    function renderTitleCalc() {
+      const card = $("titleCard");
+      const showYear = state.selectedYear === currentYear();
+      const input = raceInput(state.raceScope);
+      if (!showYear || !input || input.remaining <= 0 || input.entries.length < 2 || !input.maxPer) { card.hidden = true; return; }
+      card.hidden = false;
+      $("raceSeg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.race === state.raceScope ? "true" : "false"));
+      const r = titleRace(input.entries, input.remaining, input.maxPer);
+      const n = input.remaining;
+      const Ln = escapeHtml(displayName(r.L.p));
+      let alert;
+      if (r.clinched) alert = `🏆 <b>${Ln}</b> steht vorzeitig als Sieger (${escapeHtml(input.label)}) fest – niemand kann ihn/sie mehr einholen!`;
+      else if (r.matchball) alert = `🎾 Matchball: <b>${Ln}</b> kann den Titel schon am nächsten Turnierabend klarmachen.`;
+      else {
+        const alive = r.list.filter((e) => e.status !== "out").length;
+        alert = `Noch <b>${n} ${plural(n, "Turnier", "Turniere")}</b> · <b>${alive} ${plural(alive, "Fahrer", "Fahrer")}</b> können ${escapeHtml(input.label === `Jahr ${currentYear()}` ? "Jahressieger" : "Quartalssieger")} werden.`;
+      }
+      const pill = { lead: ["lead", "Führt"], good: ["good", "Gute Chance"], hard: ["hard", "Braucht Topabende"], theory: ["theory", `Nur wenn ${displayName(r.L.p)} patzt`], out: ["out", "Raus"] };
+      const alive = r.list.filter((e) => e.status !== "out");
+      const out = r.list.filter((e) => e.status === "out");
+      $("raceAlert").innerHTML = alert;
+      $("raceList").innerHTML = alive.slice(0, 8).map((e) => {
+        const [cls, txt] = pill[e.status];
+        const sub = e.status === "lead"
+          ? `${fmt(e.total)} Pkt. · zuletzt Ø ${fmt(e.avg)} pro Abend`
+          : `−${fmt(e.gap)} · braucht Ø <b>${fmt(Math.max(0, e.need))}</b> pro Abend (zuletzt Ø ${fmt(e.avg)})`;
+        return `<div class="tc-row${e.id === state.meId ? " me" : ""}" data-profile="${escapeHtml(e.id)}">${avatarHtml(e.p)}<span class="tc-n"><b>${escapeHtml(displayName(e.p))} ${meTag(e.id)}</b><small>${sub}</small></span><span class="pill ${cls}">${escapeHtml(txt)}</span></div>`;
+      }).join("") + (out.length ? `<p class="note" style="margin:2px 0 0">Rechnerisch raus: ${out.map((e) => escapeHtml(displayName(e.p))).join(", ")}</p>` : "");
+      $("tcNote").textContent = `So wird gerechnet: Höchstwert pro Abend = bester gewerteter Abend ${input.label === `Jahr ${currentYear()}` ? "des Jahres" : "des Quartals"} (${fmt(input.maxPer)} Pkt.${input.maxWho ? `, ${displayName(input.maxWho)} am ${longDateShort(input.maxDate)}` : ""}). „Braucht Ø“ setzt voraus, dass ${displayName(r.L.p)} weiter so punktet wie in den letzten 3 Turnieren.`;
+    }
+
+    /* =========================================================
+       3) Ruhmeshalle
+       ========================================================= */
+    function renderHall() {
+      const keys = allDataSeasonKeys();
+      const cur = currentSeasonKey();
+      const cy = currentYear();
+      const tro = new Map();
+      const get = (p) => {
+        if (!tro.has(p.id)) tro.set(p.id, { p: playerById(p.id) || p, y: 0, q1: 0, q2: 0, q3: 0, wins: 0, starts: 0 });
+        return tro.get(p.id);
+      };
+      const seasons = [];
+      keys.forEach((k) => {
+        const data = cachedBuild(k);
+        const rk = finalSeasonRankingFromData(data.players);
+        const done = k !== cur;
+        if (done) rk.slice(0, 3).forEach((p, i) => { get(p)[`q${i + 1}`] += 1; });
+        seasonDaily(k).forEach((d, id) => { const pl = playerById(id); if (pl) { const t = get(pl); t.wins += d.wins; t.starts += d.starts; } });
+        seasons.push({ k, rk, done, weeks: data.weekColumns.length });
+      });
+      const years = availableYears().filter((y) => yearData(y).ranking.length);
+      years.filter((y) => y < cy).forEach((y) => { get(yearData(y).ranking[0]).y += 1; });
+
+      const list = Array.from(tro.values())
+        .filter((t) => t.y + t.q1 + t.q2 + t.q3 + t.wins > 0)
+        .sort((a, b) => b.y - a.y || b.q1 - a.q1 || b.q2 - a.q2 || b.q3 - a.q3 || b.wins - a.wins);
+      const num = (n) => `<span class="tn${n ? "" : " zero"}">${n}</span>`;
+      $("hallTrophies").innerHTML = list.length ? list.map((t, i) => `
+        <div class="trophy-row${t.p.id === state.meId ? " me" : ""}" data-profile="${escapeHtml(t.p.id)}">
+          ${rankBadge(i + 1)}
+          <span class="who">${avatarHtml(t.p)}<span class="nm"><b>${escapeHtml(displayName(t.p))} ${meTag(t.p.id)}</b></span></span>
+          ${num(t.y)}${num(t.q1)}${num(t.q2)}${num(t.q3)}${num(t.wins)}
+        </div>`).join("") : `<div class="empty">Noch keine abgeschlossenen Wertungen.</div>`;
+
+      $("hallYears").innerHTML = years.slice().reverse().map((y) => {
+        const r = yearData(y).ranking;
+        if (y < cy) {
+          return tile({ label: `🏆 Jahressieger ${y}`, value: displayName(r[0]), sub: `${fmt(r[0].total)} Pkt.${r[1] ? ` · 2. ${displayName(r[1])}` : ""}${r[2] ? ` · 3. ${displayName(r[2])}` : ""}` }, "gold");
+        }
+        return tile({ label: `⏳ Jahr ${y} · läuft`, value: `${displayName(r[0])} führt`, sub: `${fmt(r[0].total)} Pkt.${r[1] ? ` · ${fmt(r[0].total - r[1].total)} vor ${displayName(r[1])}` : ""}` });
+      }).join("") || `<div class="empty">Noch keine Jahreswertung.</div>`;
+
+      $("hallSeasons").innerHTML = seasons.slice().reverse().map((s) => {
+        const icon = seasonIconFromKey(s.k);
+        const pods = s.rk.slice(0, 3).map((p, i) => `<span>${["🥇", "🥈", "🥉"][i]} ${escapeHtml(displayName(p))} <small>${fmt(p.total)}</small></span>`).join("");
+        return `<button type="button" class="season-hof" data-season="${s.k}">
+          ${icon ? `<img src="${escapeHtml(icon)}" alt="" onerror="this.style.visibility='hidden'">` : "<span></span>"}
+          <span><span class="sl">${seasonLabelFromKey(s.k)}${s.done ? "" : ` <span class="pill lead">läuft</span>`}</span><span class="pods">${pods}</span><small class="meta">${s.weeks} Turniere</small></span>
+        </button>`;
+      }).join("") || `<div class="empty">Noch keine Quartale.</div>`;
+
+      // Ewige Rekorde
+      let night = null, bestSeason = null, mostWins = null, streak = null, closest = null;
+      seasons.forEach((s) => {
+        const data = cachedBuild(s.k);
+        data.players.forEach((p) => {
+          p.rawWeekScores.forEach((r, i) => { if (!night || r > night.v) night = { v: r, p, date: data.weekColumns[i].date }; });
+          const ls = longestWinStreak(s.k, p.id);
+          if (!streak || ls > streak.v) streak = { v: ls, p, k: s.k };
+        });
+        if (s.rk[0] && (!bestSeason || s.rk[0].total > bestSeason.v)) bestSeason = { v: s.rk[0].total, p: s.rk[0], k: s.k };
+        seasonDaily(s.k).forEach((d, id) => { if (!mostWins || d.wins > mostWins.v) mostWins = { v: d.wins, p: playerById(id), k: s.k }; });
+        if (s.done && s.rk[1] && (!closest || s.rk[0].total - s.rk[1].total < closest.v)) closest = { v: s.rk[0].total - s.rk[1].total, a: s.rk[0], b: s.rk[1], k: s.k };
+      });
+      const mostStarts = Array.from(tro.values()).sort((a, b) => b.starts - a.starts)[0];
+      const rec = [];
+      if (night) rec.push({ label: "🔥 Höchster Abend", value: displayName(night.p), sub: `${fmt(night.v)} Fahrpunkte am ${longDateShort(night.date)}` });
+      if (bestSeason) rec.push({ label: "📈 Bestes Quartal", value: displayName(bestSeason.p), sub: `${fmt(bestSeason.v)} Pkt. in ${seasonLabelFromKey(bestSeason.k)}` });
+      if (mostWins) rec.push({ label: "🏁 Meiste Tagessiege in einem Quartal", value: displayName(mostWins.p), sub: `${mostWins.v} Siege in ${seasonLabelFromKey(mostWins.k)}` });
+      if (streak) rec.push({ label: "⚡ Längste Siegesserie", value: displayName(streak.p), sub: `${streak.v} Tagessiege in Folge (${seasonLabelFromKey(streak.k)})` });
+      if (mostStarts) rec.push({ label: "🎮 Meiste Starts", value: displayName(mostStarts.p), sub: `${mostStarts.starts} Turnierabende` });
+      if (closest) rec.push({ label: "😱 Knappster Quartalssieg", value: displayName(closest.a), sub: `nur ${fmt(closest.v)} Pkt. vor ${displayName(closest.b)} (${seasonLabelFromKey(closest.k)})` });
+      $("hallRecords").innerHTML = rec.map((t) => tile(t)).join("");
+    }
+
+    /* =========================================================
+       5) Wochenergebnis als Bild
+       ========================================================= */
+    function drawShareImage(cv) {
+      const ctx = cv.getContext("2d");
+      const W = 1080, H = 1350;
+      const F = '"Trebuchet MS", Verdana, "Segoe UI", sans-serif';
+      const isW = state.selectedGame === "mkworld";
+      const rr = (x, y, w, h, r) => {
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+        else { ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+      };
+      const fitFont = (txt, maxW, size, weight = "800", style = "") => {
+        let s = size;
+        do { ctx.font = `${style} ${weight} ${s}px ${F}`; s -= 2; } while (ctx.measureText(txt).width > maxW && s > 14);
+      };
+      const circle = (p, cx, cy, r) => {
+        ctx.beginPath(); ctx.arc(cx, cy, r + 5, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = p.color || "#6a39ff"; ctx.fill();
+        ctx.fillStyle = textOn(p.color); ctx.font = `900 ${Math.round(r * 0.8)}px ${F}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(initials(displayName(p)), cx, cy + 2);
+        ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      };
+
+      const wi = state.selectedWeekIndex;
+      const week = state.weekColumns[wi];
+      const ranked = rankByWeek(wi);
+      const prev = wi > 0 ? new Map(rankByWeek(wi - 1).map((p) => [p.id, p.rank])) : new Map();
+      const winner = [...ranked].sort((a, b) => b.rawPointsWeek - a.rawPointsWeek || a.rank - b.rank)[0];
+      const climber = ranked.map((p) => ({ ...p, d: (prev.get(p.id) ?? p.rank) - p.rank })).sort((a, b) => b.d - a.d || a.rank - b.rank)[0];
+      const yr = yearData(state.selectedYear).ranking.slice(0, 3);
+      const p = parseIsoDateParts(week.date);
+      const dateStr = p ? `${String(p.day).padStart(2, "0")}.${String(p.month).padStart(2, "0")}.${p.year}` : "";
+
+      // Hintergrund
+      let g = ctx.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, isW ? "#02141f" : "#050318"); g.addColorStop(1, isW ? "#0a3554" : "#1d0b45");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "rgba(255,255,255,.5)";
+      for (let i = 0; i < 70; i += 1) { const x = (i * 337) % W, y = (i * 211) % H; ctx.fillRect(x, y, 2, 2); }
+
+      // Kopf
+      g = ctx.createLinearGradient(0, 0, W, 0);
+      (isW ? ["#00a7d1", "#1a61ff", "#54e2ff"] : ["#e52521", "#b5179e", "#2f57ff", "#00b7ff"]).forEach((c, i, arr) => g.addColorStop(i / (arr.length - 1), c));
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, 300);
+      for (let x = 0; x < W; x += 18) for (let y = 0; y < 36; y += 18) { ctx.fillStyle = ((x + y) / 18) % 2 ? "#fff" : "#111"; ctx.fillRect(x, y, 18, 18); }
+      ctx.fillStyle = isW ? "#ffffff" : "#ffd400";
+      ctx.shadowColor = isW ? "rgba(0,0,0,.35)" : "#9b0d0d"; ctx.shadowOffsetY = 4; ctx.shadowBlur = 0;
+      const title = (GAME_CONFIG[state.selectedGame]?.label || "Mario Kart").toUpperCase();
+      fitFont(title, W - 120, 74, "900", "italic"); ctx.fillText(title, 60, 140);
+      ctx.shadowColor = "transparent"; ctx.shadowOffsetY = 0;
+      ctx.fillStyle = "#fff"; ctx.font = `800 38px ${F}`;
+      ctx.fillText(`Turnier KW ${week.week} · ${dateStr}`, 60, 200);
+      ctx.font = `700 30px ${F}`; ctx.fillStyle = "rgba(255,255,255,.88)";
+      ctx.fillText(`${state.selectedSeasonLabel} · Turnier ${wi + 1} von ${state.weekColumns.length}`, 60, 250);
+
+      // Tagessieger
+      rr(40, 330, W - 80, 220, 32); ctx.fillStyle = "#fff"; ctx.fill();
+      ctx.fillStyle = "#5f6893"; ctx.font = `900 26px ${F}`; ctx.fillText("🏁 TAGESSIEGER", 80, 385);
+      if (winner && winner.rawPointsWeek > 0) {
+        circle(winner, 150, 465, 58);
+        ctx.fillStyle = "#172047"; fitFont(displayName(winner), 430, 56, "900"); ctx.fillText(displayName(winner), 230, 470);
+        ctx.fillStyle = "#5f6893"; ctx.font = `800 30px ${F}`; ctx.fillText(`${fmt(winner.rawPointsWeek)} Fahrpunkte`, 230, 515);
+      }
+      if (climber && climber.d > 0) {
+        rr(700, 380, 300, 140, 22); ctx.fillStyle = "#eefbf3"; ctx.fill();
+        ctx.fillStyle = "#11683a"; ctx.font = `900 22px ${F}`; ctx.fillText("📈 AUFSTEIGER", 724, 420);
+        ctx.fillStyle = "#172047"; fitFont(displayName(climber), 250, 36, "900"); ctx.fillText(displayName(climber), 724, 466);
+        ctx.fillStyle = "#1d9f55"; ctx.font = `900 28px ${F}`; ctx.fillText(`▲ ${climber.d} · Platz ${climber.rank}`, 724, 502);
+      }
+
+      // Top 5
+      rr(40, 580, W - 80, 520, 32); ctx.fillStyle = "#fff"; ctx.fill();
+      ctx.fillStyle = "#5f6893"; ctx.font = `900 26px ${F}`; ctx.fillText(`TABELLE ${state.selectedSeasonLabel.toUpperCase()} · TOP 5`, 80, 632);
+      const medal = ["#f2b705", "#9aa3b5", "#c87533"];
+      ranked.slice(0, 5).forEach((r, i) => {
+        const y = 690 + i * 82;
+        if (i) { ctx.fillStyle = "#e4e9ff"; ctx.fillRect(80, y - 44, W - 160, 2); }
+        ctx.beginPath(); ctx.arc(108, y, 26, 0, Math.PI * 2); ctx.fillStyle = medal[i] || "#f5f7ff"; ctx.fill();
+        ctx.fillStyle = i < 3 ? "#fff" : "#172047"; ctx.font = `900 28px ${F}`; ctx.textAlign = "center"; ctx.fillText(String(r.rank), 108, y + 10); ctx.textAlign = "left";
+        circle(r, 186, y, 30);
+        ctx.fillStyle = "#172047"; fitFont(displayName(r), 480, 40, "900"); ctx.fillText(displayName(r), 236, y + 14);
+        ctx.textAlign = "right";
+        ctx.font = `900 42px ${F}`; ctx.fillText(fmt(r.pointsTotal), W - 180, y + 15);
+        const d = (prev.get(r.id) ?? r.rank) - r.rank;
+        ctx.font = `900 28px ${F}`; ctx.fillStyle = d > 0 ? "#1d9f55" : d < 0 ? "#cf3b3b" : "#9aa3b5";
+        ctx.fillText(d > 0 ? `▲${d}` : d < 0 ? `▼${-d}` : "●", W - 90, y + 12);
+        ctx.textAlign = "left";
+      });
+
+      // Jahreswertung
+      rr(40, 1130, W - 80, 150, 32);
+      g = ctx.createLinearGradient(40, 0, W - 40, 0); g.addColorStop(0, "#fff3b8"); g.addColorStop(1, "#ffd84d");
+      ctx.fillStyle = g; ctx.fill();
+      ctx.fillStyle = "#4a3300"; ctx.font = `900 26px ${F}`; ctx.fillText(`🏆 JAHRESWERTUNG ${state.selectedYear}`, 80, 1182);
+      const yl = yr.map((x, i) => `${i + 1}. ${displayName(x)} ${fmt(x.total)}`).join("   ");
+      fitFont(yl || "–", W - 160, 36, "900"); ctx.fillText(yl || "–", 80, 1240);
+
+      ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.font = `700 24px ${F}`; ctx.textAlign = "center";
+      ctx.fillText(`Stand KW ${week.week} · Mario Kart Turnier Dashboard`, W / 2, 1322); ctx.textAlign = "left";
+    }
+
+    function openShareImage() {
+      if (!state.weekColumns.length) return;
+      const week = state.weekColumns[state.selectedWeekIndex].week;
+      openSheet("Ergebnis als Bild", `
+        <canvas id="shareCanvas" class="share-canvas" width="1080" height="1350" aria-label="Vorschau des Ergebnisbilds"></canvas>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="shShare">Teilen</button>
+          <button type="button" class="btn" id="shSave">Speichern</button>
+          <button type="button" class="btn" id="shCopy">Kopieren</button>
+        </div>
+        <p class="note" style="margin:0">Zeigt das gewählte Turnier (KW ${week}). „Teilen“ öffnet auf dem Handy direkt WhatsApp & Co.</p>`);
+      const cv = $("shareCanvas");
+      drawShareImage(cv);
+      const fileName = `mario-kart-kw${week}.png`;
+      const getBlob = () => new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error("leer"))), "image/png"));
+      const flash = (btn, txt) => { const old = btn.textContent; btn.textContent = txt; setTimeout(() => { btn.textContent = old; }, 2200); };
+      const save = async () => {
+        const blob = await getBlob();
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = fileName;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      };
+      $("shSave").addEventListener("click", async (e) => { try { await save(); flash(e.target, "✔ Gespeichert"); } catch { flash(e.target, "Nicht möglich"); } });
+      $("shCopy").addEventListener("click", async (e) => {
+        try { await navigator.clipboard.write([new ClipboardItem({ "image/png": await getBlob() })]); flash(e.target, "✔ Kopiert"); }
+        catch { flash(e.target, "Nicht möglich"); }
+      });
+      $("shShare").addEventListener("click", async (e) => {
+        try {
+          const file = new File([await getBlob()], fileName, { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: `Mario Kart KW ${week}` });
+          } else { await save(); flash(e.target, "Gespeichert (Teilen hier nicht möglich)"); }
+        } catch (err) { if (err && err.name !== "AbortError") flash(e.target, "Nicht möglich"); }
+      });
+    }
+
+    /* =========================================================
+       6) Als App installieren
+       ========================================================= */
+    let deferredInstall = null;
+    function isStandalone() { return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; }
+    function isIos() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
+    function renderInstall() { $("installCard").hidden = isStandalone(); }
+    function startInstall() {
+      if (deferredInstall) {
+        deferredInstall.prompt();
+        deferredInstall.userChoice.finally(() => { deferredInstall = null; renderInstall(); });
+        return;
+      }
+      openSheet("Als App installieren", isIos() ? `
+        <ol class="steps">
+          <li>Seite in <b>Safari</b> öffnen.</li>
+          <li>Unten auf das <b>Teilen-Symbol</b> tippen (Quadrat mit Pfeil nach oben).</li>
+          <li><b>„Zum Home-Bildschirm“</b> wählen und mit „Hinzufügen“ bestätigen.</li>
+        </ol><p class="note" style="margin:0">Danach startet das Dashboard wie eine App – ohne Browserleiste.</p>` : `
+        <ol class="steps">
+          <li>Im Browser oben rechts das <b>Menü ⋮</b> öffnen.</li>
+          <li><b>„App installieren“</b> bzw. <b>„Zum Startbildschirm hinzufügen“</b> wählen.</li>
+        </ol><p class="note" style="margin:0">Danach startet das Dashboard wie eine App – ohne Browserleiste.</p>`);
+    }
+    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; renderInstall(); });
+    window.addEventListener("appinstalled", () => { deferredInstall = null; renderInstall(); });
+    function registerServiceWorker() {
+      try {
+        if ("serviceWorker" in navigator && location.protocol === "https:" && window.top === window) {
+          navigator.serviceWorker.register("sw.js").catch(() => { /* optional */ });
+        }
+      } catch { /* optional */ }
+    }
+
+    /* ---------- Daten laden ---------- */
+    async function loadCsvTexts() {
+      const [pr, tr] = await Promise.all([
+        fetch(CONFIG.playersCsvFile, { cache: "no-store" }),
+        fetch(CONFIG.tournamentsCsvFile, { cache: "no-store" })
+      ]);
+      if (!pr.ok) throw new Error(`spieler.csv konnte nicht geladen werden (${pr.status})`);
+      if (!tr.ok) throw new Error(`turniere.csv konnte nicht geladen werden (${tr.status})`);
+      return Promise.all([pr.text(), tr.text()]);
+    }
+
+    /* =========================================================
        Steuerung
        ========================================================= */
     function renderSeasonViews() {
+      state.badges = computeBadges(state.selectedWeekIndex);
       renderSeasonControls();
+      renderMeCards();
       renderYearBanner();
       renderTable();
       renderReport();
@@ -2322,7 +3176,9 @@
     function renderAll() {
       renderYearSwitches();
       renderYear();
+      renderTitleCalc();
       renderSeasonViews();
+      renderHall();
     }
 
     function applySeason(seasonKey) {
@@ -2405,33 +3261,36 @@
       return p ? `${String(p.day).padStart(2, "0")}.${String(p.month).padStart(2, "0")}.${p.year}` : iso;
     }
 
+    function openSheet(title, html) {
+      $("sheetTitle").textContent = title;
+      $("sheetBody").innerHTML = html;
+      $("sheet").hidden = false;
+      $("sheetPanel").scrollTop = 0;
+      document.body.style.overflow = "hidden";
+    }
+    function closeSheet() {
+      $("sheet").hidden = true;
+      document.body.style.overflow = "";
+    }
+
+    // Updateverlauf: kleines (i) im Kopf, gelber Punkt solange das neueste Update ungesehen ist.
     function renderChangelog() {
       const latest = CHANGELOG[0];
       if (!latest) return;
-      $("clCurrent").textContent = `Version ${latest.version} · ${longDate(latest.date)}`;
-      $("clList").innerHTML = CHANGELOG.map((entry, i) => `
-        <li class="cl-item${i === 0 ? " latest" : ""}">
-          <div class="cl-top"><span class="cl-ver">Version ${escapeHtml(entry.version)}</span><span class="cl-date">${escapeHtml(longDate(entry.date))}</span>${i === 0 ? `<span class="cl-tag">Aktuell</span>` : ""}</div>
-          <ul>${entry.changes.map((c) => `<li>${escapeHtml(c)}</li>`).join("")}</ul>
-        </li>`).join("");
-
-      // Hinweis "Neu" im Kopf, bis das aktuelle Update einmal angesehen wurde.
       let seen = null;
       try { seen = localStorage.getItem("mk-dashboard-seen-version"); } catch { /* egal */ }
-      const chip = $("chipNews");
-      $("chipNewsText").textContent = `Neu in Version ${latest.version} – ansehen`;
-      chip.hidden = seen === latest.version;
-      const markSeen = () => {
+      $("infoDot").hidden = seen === latest.version;
+      $("infoBtn").addEventListener("click", () => {
+        openSheet("Updateverlauf", `<ol class="cl-list">${CHANGELOG.map((entry, i) => `
+          <li class="cl-item${i === 0 ? " latest" : ""}">
+            <div class="cl-top"><span class="cl-ver">Version ${escapeHtml(entry.version)}</span><span class="cl-date">${escapeHtml(longDate(entry.date))}</span>${i === 0 ? `<span class="cl-tag">Aktuell</span>` : ""}</div>
+            <ul>${entry.changes.map((c) => `<li>${escapeHtml(c)}</li>`).join("")}</ul>
+          </li>`).join("")}</ol>`);
         try { localStorage.setItem("mk-dashboard-seen-version", latest.version); } catch { /* egal */ }
-        chip.hidden = true;
-      };
-      chip.addEventListener("click", () => {
-        const box = $("changelog");
-        box.open = true;
-        box.scrollIntoView({ behavior: "smooth", block: "start" });
-        markSeen();
+        $("infoDot").hidden = true;
       });
-      $("changelog").addEventListener("toggle", (e) => { if (e.target.open) markSeen(); });
+      $("sheet").addEventListener("click", (e) => { if (e.target.closest("[data-close]")) closeSheet(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("sheet").hidden) closeSheet(); });
     }
 
     function bindEvents() {
@@ -2468,28 +3327,59 @@
       el.positionsChart.addEventListener("mouseleave", hideLineTooltip);
     }
 
+    function bindFeatureEvents() {
+      $("chipMe").addEventListener("click", openMePicker);
+      $("meSeason").addEventListener("click", (e) => { if ($("meSeason").classList.contains("prompt")) openMePicker(); });
+      $("shareBtn").addEventListener("click", openShareImage);
+      $("installBtn").addEventListener("click", startInstall);
+      $("raceSeg").addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-race]");
+        if (b) { state.raceScope = b.dataset.race; renderTitleCalc(); }
+      });
+      $("hallSeasons").addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-season]");
+        if (!b) return;
+        if (b.dataset.season !== state.selectedSeasonKey) selectSeason(b.dataset.season, { celebrateFinished: false });
+        setTab("saison");
+      });
+      $("sheet").addEventListener("click", (e) => {
+        if (e.target.closest("[data-close]")) { closeSheet(); return; }
+        const pick = e.target.closest("[data-pick]");
+        if (pick) { setMe(pick.dataset.pick); closeSheet(); }
+      });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("sheet").hidden) closeSheet(); });
+      document.addEventListener("click", (e) => {
+        const t = e.target.closest("[data-profile]");
+        if (!t || !t.dataset.profile) return;
+        e.preventDefault();
+        openProfile(t.dataset.profile);
+      });
+    }
+
     async function init() {
       bindEvents();
+      bindFeatureEvents();
       renderChangelog();
+      loadMe();
+      renderInstall();
+      registerServiceWorker();
+      $("badgeLegend").innerHTML = badgeLegendHtml();
 
       // Start-Tab: zuletzt genutzter Tab, sonst im Dezember die Jahreswertung, sonst das Quartal.
       let tab = null;
       try { tab = localStorage.getItem("mk-dashboard-tab"); } catch { /* egal */ }
-      if (!["jahr", "saison", "stats", "verlauf"].includes(tab)) tab = getBerlinNowParts().month === 12 ? "jahr" : "saison";
+      if (!["jahr", "saison", "stats", "verlauf", "ruhm"].includes(tab)) tab = getBerlinNowParts().month === 12 ? "jahr" : "saison";
       setTab(tab, { scroll: false });
 
       try {
-        const [pr, tr] = await Promise.all([
-          fetch(CONFIG.playersCsvFile, { cache: "no-store" }),
-          fetch(CONFIG.tournamentsCsvFile, { cache: "no-store" })
-        ]);
-        if (!pr.ok) throw new Error(`spieler.csv konnte nicht geladen werden (${pr.status})`);
-        if (!tr.ok) throw new Error(`turniere.csv konnte nicht geladen werden (${tr.status})`);
-        const [playersText, tournamentsText] = await Promise.all([pr.text(), tr.text()]);
+        const [playersText, tournamentsText] = await loadCsvTexts();
         state.allPlayerRows = parseDelimited(playersText);
         state.allTournamentRows = parseDelimited(tournamentsText);
         buildCache.clear();
         yearCache.clear();
+        dailyCache.clear();
+        directoryCache = null;
+        updateMeChip();
 
         state.availableGames = Array.from(new Set(state.allTournamentRows.map(rowGame)));
         const hashGame = location.hash.replace("#", "");
